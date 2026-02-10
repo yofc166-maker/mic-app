@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mic Karaoke Host</title>
+    <style>
+      :root {
+        --bg: #090b11;
+        --bg-card: #121725;
+        --bg-card-2: #171d2e;
+        --txt: #eef2ff;
+        --muted: #9fb0d9;
+        --primary: #6f8cff;
+        --accent: #62f0c0;
+        --warn: #ffc56f;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+        color: var(--txt);
+        background: radial-gradient(circle at 20% 10%, #1a2140 0%, #090b11 38%), var(--bg);
+      }
+
+      .shell {
+        width: min(1100px, 92vw);
+        margin: 26px auto;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 18px;
+      }
+
+      .card {
+        background: linear-gradient(170deg, var(--bg-card), var(--bg-card-2));
+        border: 1px solid #243050;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .hero h1 { margin: 0; font-size: 30px; letter-spacing: 0.2px; }
+      .hero p { margin: 8px 0 0; color: var(--muted); }
+
+      .status {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #0f1423;
+        border: 1px solid #2a3657;
+        border-radius: 999px;
+        padding: 8px 12px;
+        color: #d3dcff;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #6a758f;
+      }
+
+      .dot.online { background: var(--accent); box-shadow: 0 0 12px rgba(98, 240, 192, 0.7); }
+      .dot.warn { background: var(--warn); box-shadow: 0 0 10px rgba(255, 197, 111, 0.7); }
+
+      .button-row { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+      button {
+        border: 1px solid #32426e;
+        color: #f2f5ff;
+        background: #1a2340;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.primary { background: linear-gradient(180deg, #6f8cff, #5f75dc); border-color: #7e97ff; }
+      button.success { background: linear-gradient(180deg, #1f4f3e, #173b30); border-color: #2f7e63; }
+      button.danger { background: linear-gradient(180deg, #5a2732, #3f1a22); border-color: #8a3d4f; }
+
+      h2 { margin-top: 0; font-size: 18px; }
+
+      .slider-grid { display: grid; gap: 10px; }
+
+      .control {
+        background: #0f1423;
+        border: 1px solid #253050;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      .control-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .label { color: #d7e0ff; font-weight: 600; }
+      .value { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+      input[type='range'] { width: 100%; accent-color: var(--primary); }
+
+      .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .chip {
+        background: #10172b;
+        border: 1px solid #2d3a5e;
+        color: #d7e0ff;
+        border-radius: 999px;
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+
+      @media (max-width: 900px) {
+        .shell { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card hero">
+        <h1>Mic Karaoke Host</h1>
+        <p>Control the vocal chain, monitor signal health, and prepare for phone-to-speaker streaming.</p>
+
+        <div class="status" id="status-pill">
+          <span class="dot" id="status-dot"></span>
+          <span id="status">Idle</span>
+        </div>
+
+        <div class="button-row">
+          <button id="connect" class="primary">Connect Signaling</button>
+          <button id="start-monitor" class="success">Start Monitor</button>
+          <button id="stop-monitor" class="danger">Stop Monitor</button>
+        </div>
+
+        <div class="preset-row">
+          <span class="chip">Preset: Clean Vocal</span>
+          <span class="chip">Latency: Interactive</span>
+          <span class="chip">Auto-Tune: Placeholder</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Vocal Controls</h2>
+        <div class="slider-grid">
+          <div class="control">
+            <div class="control-header"><span class="label">Gain</span><span class="value" id="gain-value">1.00x</span></div>
+            <input id="gain" type="range" min="0" max="2" step="0.01" value="1" />
+          </div>
+          <div class="control">
+            <div class="control-header"><span class="label">Bass</span><span class="value" id="bass-value">0 dB</span></div>
+            <input id="bass" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+          <div class="control">
+            <div class="control-header"><span class="label">Treble</span><span class="value" id="treble-value">0 dB</span></div>
+            <input id="treble" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+          <div class="control">
+            <div class="control-header"><span class="label">Auto-Tune Mix</span><span class="value" id="autotune-value">40%</span></div>
+            <input id="autotune" type="range" min="0" max="1" step="0.01" value="0.4" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
